@@ -23,42 +23,20 @@ jobs:
     - name: Setup Android SDK
       uses: android-actions/setup-android@v4
 
-    # 1. Найти файл gradlew и дать права
+    # 1. Заходим в папку с gradlew и даем права
     - name: Grant execute permission for gradlew
-      run: |
-        echo "Ищем файл gradlew..."
-        FILE=$(find . -name "gradlew" -type f | head -n 1)
-        if [ -z "$FILE" ]; then
-          echo "❌ Ошибка: файл gradlew не найден нигде в репозитории!"
-          exit 1
-        fi
-        echo "✅ Найден файл: $FILE"
-        chmod +x "$FILE"
+      working-directory: ./Milspec-notebook/gradle/wrapper
+      run: chmod +x gradlew
 
-    # 2. Найти корень проекта (где build.gradle) и запустить сборку
+    # 2. Запускаем сборку из папки с gradlew, но указываем проект на уровень выше (-p ..)
     - name: Build with Gradle
-      run: |
-        echo "Ищем корень проекта..."
-        GRADLEW_FILE=$(find . -name "gradlew" -type f | head -n 1)
-        # Ищем файл settings.gradle (он обычно лежит в корне)
-        SETTINGS_FILE=$(find . -name "settings.gradle" -type f | head -n 1)
-        if [ -z "$SETTINGS_FILE" ]; then
-          echo "❌ Ошибка: файл settings.gradle не найден. Проект не соберется."
-          exit 1
-        fi
-        PROJECT_DIR=$(dirname "$SETTINGS_FILE")
-        echo "Корень проекта: $PROJECT_DIR"
-        cd "$PROJECT_DIR"
-        "$GRADLEW_FILE" build
+      working-directory: ./Milspec-notebook/gradle/wrapper
+      run: ./gradlew -p ../../ build
 
     # 3. Сборка APK
     - name: Build Debug APK
-      run: |
-        GRADLEW_FILE=$(find . -name "gradlew" -type f | head -n 1)
-        SETTINGS_FILE=$(find . -name "settings.gradle" -type f | head -n 1)
-        PROJECT_DIR=$(dirname "$SETTINGS_FILE")
-        cd "$PROJECT_DIR"
-        "$GRADLEW_FILE" :app:assembleDebug
+      working-directory: ./Milspec-notebook/gradle/wrapper
+      run: ./gradlew -p ../../ :app:assembleDebug
 
     # 4. Загрузка APK
     - name: Upload APK
