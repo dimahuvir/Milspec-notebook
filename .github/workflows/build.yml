@@ -23,17 +23,33 @@ jobs:
     - name: Setup Android SDK
       uses: android-actions/setup-android@v4
 
-    # Даем права по точному пути
+    # 1. Автоматически находим gradlew и даем ему права
     - name: Grant execute permission for gradlew
-      run: chmod +x Milspec-notebook/gradle/wrapper/gradlew
+      run: |
+        GRADLEW_PATH=$(find . -name "gradlew" | head -n 1)
+        echo "Найден gradlew по пути: $GRADLEW_PATH"
+        chmod +x "$GRADLEW_PATH"
 
-    # Сборка ЗАПУСКАЕТСЯ ИЗ ПАПКИ С Gradlew, но с флагом -p (project dir) на уровень выше
+    # 2. Сборка (запускаем из папки, где лежит gradlew)
     - name: Build with Gradle
-      run: ./Milspec-notebook/gradle/wrapper/gradlew -p Milspec-notebook build
+      run: |
+        GRADLEW_DIR=$(dirname $(find . -name "gradlew" | head -n 1))
+        cd "$GRADLEW_DIR"
+        # Ищем папку проекта (где лежит build.gradle) и запускаем оттуда
+        PROJECT_DIR=$(find . -name "build.gradle" | head -n 1 | xargs dirname)
+        cd ../..
+        ./gradlew -p "$PROJECT_DIR" build
 
+    # 3. Сборка APK
     - name: Build Debug APK
-      run: ./Milspec-notebook/gradle/wrapper/gradlew -p Milspec-notebook :app:assembleDebug
+      run: |
+        GRADLEW_DIR=$(dirname $(find . -name "gradlew" | head -n 1))
+        cd "$GRADLEW_DIR"
+        PROJECT_DIR=$(find . -name "build.gradle" | head -n 1 | xargs dirname)
+        cd ../..
+        ./gradlew -p "$PROJECT_DIR" :app:assembleDebug
 
+    # 4. Загрузка APK (ищет файл во всем репозитории)
     - name: Upload APK
       uses: actions/upload-artifact@v4
       with:
