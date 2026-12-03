@@ -14,7 +14,7 @@ android {
         targetSdk = 34
         versionCode = 1
         versionName = "0.1.0"
-        vectorDrawables { useSupportLibrary = true }
+        vectorD7rawables { useSupportLibrary = true }
     }
 
     buildTypes {
@@ -29,7 +29,7 @@ android {
     }
     kotlinOptions { jvmTarget = "17" }
     buildFeatures { compose = true }
-    composeOptions { kotlinCompilerExtensionVersion = "1.5.14" }
+    id("org.jetbrains.kotlin.android") version "1.9.24" apply false
     packaging { resources.excludes += "/META-INF/{AL2.0,LGPL2.1}" }
 }
 
