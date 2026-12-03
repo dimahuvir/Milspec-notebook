@@ -29,7 +29,7 @@ android {
     }
     kotlinOptions { jvmTarget = "17" }
     buildFeatures { compose = true }
-    id("org.jetbrains.kotlin.android") version "1.9.24" apply false
+    id("org.jetbrains.kotlin.android")
     packaging { resources.excludes += "/META-INF/{AL2.0,LGPL2.1}" }
 }
 
