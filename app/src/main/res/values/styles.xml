@@ -1,0 +1,5 @@
+<resources>
+    <style name="Theme.MilSpecNotebook" parent="Theme.MaterialComponents.DayNight.NoActionBar">
+        <!-- Ваши цвета и атрибуты -->
+    </style>
+</resources>
