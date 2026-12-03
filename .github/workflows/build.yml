@@ -9,38 +9,35 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ./MilSpec-notebook  # <--- Указываем папку проекта
 
     steps:
     - name: Checkout repository
       uses: actions/checkout@v4
 
-    # 1. Устанавливаем Java (обычно нужна 17 для современных Gradle)
     - name: Set up JDK 17
       uses: actions/setup-java@v4
       with:
         java-version: '17'
         distribution: 'temurin'
 
-    # 2. ИСПРАВЛЕННЫЙ ШАГ: Обновляем setup-android до v4
-    # Это автоматически решит проблему с удаленным пакетом "tools"
     - name: Setup Android SDK
       uses: android-actions/setup-android@v4
 
-    # 3. Делаем gradlew исполняемым (частая проблема в Linux-раннерах)
+    # Исправленный путь к gradlew внутри папки проекта
     - name: Grant execute permission for gradlew
       run: chmod +x gradlew
 
-    # 4. Сборка проекта
     - name: Build with Gradle
       run: ./gradlew build
 
-    # 5. (Опционально) Сборка APK (Debug)
     - name: Build Debug APK
       run: ./gradlew assembleDebug
 
-    # 6. (Опционально) Сохранение APK как артефакта
     - name: Upload APK
       uses: actions/upload-artifact@v4
       with:
         name: app-debug
-        path: app/build/outputs/apk/debug/app-debug.apk
+        path: MilSpec-notebook/app/build/outputs/apk/debug/app-debug.apk # <--- Правильный путь к APK
