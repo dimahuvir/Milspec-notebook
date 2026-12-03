@@ -23,19 +23,21 @@ jobs:
     - name: Setup Android SDK
       uses: android-actions/setup-android@v4
 
-    # Даем права на запуск по точному пути
+    # 1. Даем права на запуск gradlew (полный путь)
     - name: Grant execute permission for gradlew
       run: chmod +x Milspec-notebook/gradle/wrapper/gradlew
 
-    # Запускаем сборку, находясь внутри папки проекта
+    # 2. Запускаем сборку ИЗ ПАПКИ Milspec-notebook
     - name: Build with Gradle
       working-directory: ./Milspec-notebook
       run: ./gradle/wrapper/gradlew build
 
+    # 3. Собираем APK (указываем модуль :app)
     - name: Build Debug APK
       working-directory: ./Milspec-notebook
-      run: ./gradle/wrapper/gradlew assembleDebug
+      run: ./gradle/wrapper/gradlew :app:assembleDebug
 
+    # 4. Сохраняем готовый файл (путь к APK внутри app)
     - name: Upload APK
       uses: actions/upload-artifact@v4
       with:
