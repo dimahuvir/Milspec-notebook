@@ -12,6 +12,7 @@ jobs:
     defaults:
       run:
         working-directory: ./Milspec-notebook
+
     steps:
     - name: Checkout repository
       uses: actions/checkout@v4
@@ -25,7 +26,6 @@ jobs:
     - name: Setup Android SDK
       uses: android-actions/setup-android@v4
 
-    # Исправленный путь к gradlew внутри папки проекта
     - name: Grant execute permission for gradlew
       run: chmod +x gradlew
 
