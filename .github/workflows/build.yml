@@ -23,23 +23,28 @@ jobs:
     - name: Setup Android SDK
       uses: android-actions/setup-android@v4
 
-    # 1. Права на gradlew (буква s маленькая!)
+    # 1. Автоматически находим gradlew и даем права
     - name: Grant execute permission for gradlew
-      run: chmod +x Milspec-notebook/gradle/wrapper/gradlew
+      run: find . -name "gradlew" -exec chmod +x {} \;
 
-    # 2. Сборка из папки проекта
+    # 2. Автоматически находим папку с gradlew и запускаем сборку
     - name: Build with Gradle
-      working-directory: ./Milspec-notebook
-      run: ./gradle/wrapper/gradlew build
+      run: |
+        GRADLEW_DIR=$(dirname $(find . -name "gradlew" | head -n 1))
+        cd "$GRADLEW_DIR"
+        ./gradlew build
 
     # 3. Сборка APK
     - name: Build Debug APK
-      working-directory: ./Milspec-notebook
-      run: ./gradle/wrapper/gradlew :app:assembleDebug
+      run: |
+        GRADLEW_DIR=$(dirname $(find . -name "gradlew" | head -n 1))
+        cd "$GRADLEW_DIR"
+        ./gradlew :app:assembleDebug
 
     # 4. Загрузка APK
     - name: Upload APK
       uses: actions/upload-artifact@v4
       with:
         name: app-debug
-        path: Milspec-notebook/app/build/outputs/apk/debug/app-debug.apk
+        # Ищем файл APK по всему проекту, чтобы не гадать с путями
+        path: "**/app/build/outputs/apk/debug/*.apk"
