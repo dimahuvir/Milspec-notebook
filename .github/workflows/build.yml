@@ -23,26 +23,34 @@ jobs:
     - name: Setup Android SDK
       uses: android-actions/setup-android@v4
 
-    # Заходим в папку проекта и запускаем сборку через локальный Gradle
     - name: Build with Gradle
-      working-directory: ./Milspec-notebook
       run: |
-        # Даем права на всякий случай
-        chmod +x gradle/wrapper/gradlew
+        # 1. Ищем файл gradle-wrapper.jar по всему репозиторию
+        JAR=$(find . -name "gradle-wrapper.jar" | head -n 1)
+        if [ -z "$JAR" ]; then
+          echo "❌ Файл gradle-wrapper.jar не найден!"
+          exit 1
+        fi
         
-        # Запускаем сборку, ЯВНО указывая путь к jar-файлу
-        java -classpath gradle/wrapper/gradle-wrapper.jar org.gradle.wrapper.GradleWrapperMain build
+        # 2. Определяем папку, где он лежит
+        JAR_DIR=$(dirname "$JAR")
+        echo "Найден jar в папке: $JAR_DIR"
+        
+        # 3. Заходим в эту папку
+        cd "$JAR_DIR"
+        
+        # 4. Запускаем Gradle через Java, указывая путь к jar и проект на 2 папки выше
+        java -classpath gradle-wrapper.jar org.gradle.wrapper.GradleWrapperMain -p ../.. build
 
-    # 3. Сборка APK
     - name: Build Debug APK
-      working-directory: ./Milspec-notebook
       run: |
-        java -classpath gradle/wrapper/gradle-wrapper.jar org.gradle.wrapper.GradleWrapperMain :app:assembleDebug
+        JAR=$(find . -name "gradle-wrapper.jar" | head -n 1)
+        JAR_DIR=$(dirname "$JAR")
+        cd "$JAR_DIR"
+        java -classpath gradle-wrapper.jar org.gradle.wrapper.GradleWrapperMain -p ../.. :app:assembleDebug
 
-    # 4. Загрузка APK
     - name: Upload APK
       uses: actions/upload-artifact@v4
       with:
         name: app-debug
         path: "**/app/build/outputs/apk/debug/*.apk"
-      
